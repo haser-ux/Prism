@@ -3,7 +3,7 @@
 
 [error.ZERO_BALANCE]
 title = "Zero Balance Error"
-description = "The account has insufficient balance for the transaction."
+description = "Add funds to the account before retrying — the transaction failed because the balance was zero."
 code = "ERR_ZERO_BALANCE"
 since_protocol = 19
 category = "account"
@@ -12,12 +12,12 @@ category = "account"
 [[error.ZERO_BALANCE.related_errors]]
 code = "ERR_UNDERFUNDED"
 relationship = "similar"
-description = "Underfunded error occurs when balance is below minimum reserve"
+description = "Check `ERR_UNDERFUNDED` when the balance is non-zero but below the minimum reserve."
 
 [[error.ZERO_BALANCE.related_errors]]
 code = "ERR_ACCOUNT_NOT_FOUND"
 relationship = "precondition"
-description = "Account must exist before checking balance"
+description = "Resolve `ERR_ACCOUNT_NOT_FOUND` first — the account must exist before its balance can be read."
 
 # NEW: Documentation URL
 [error.ZERO_BALANCE.documentation]
@@ -34,6 +34,7 @@ removed_in = null
 [[error.ZERO_BALANCE.examples]]
 contract = "token"
 scenario = "Transfer with insufficient balance"
+description = "Fund the sending account with at least `amount` tokens before calling `transfer`."
 code_snippet = '''
 fn transfer(e: Env, from: Address, to: Address, amount: i128) {
     let balance = read_balance(&e, from.clone());
@@ -45,7 +46,7 @@ fn transfer(e: Env, from: Address, to: Address, amount: i128) {
 
 [error.UNDERFUNDED]
 title = "Underfunded Error"
-description = "The account balance is below the minimum reserve requirement."
+description = "Top up the account to meet the minimum reserve — the balance is too low to satisfy network requirements."
 code = "ERR_UNDERFUNDED"
 since_protocol = 19
 category = "account"
@@ -53,7 +54,7 @@ category = "account"
 [[error.UNDERFUNDED.related_errors]]
 code = "ERR_ZERO_BALANCE"
 relationship = "similar"
-description = "Both indicate insufficient funds; underfunded is reserve-specific"
+description = "Switch to `ERR_ZERO_BALANCE` when the account has no funds at all, not just insufficient reserve."
 
 [error.UNDERFUNDED.documentation]
 stellar_docs_url = "https://developers.stellar.org/docs/encyclopedia/errors#underfunded"
@@ -65,6 +66,7 @@ since_version = 19
 [[error.UNDERFUNDED.examples]]
 contract = "token"
 scenario = "Create account with insufficient starting balance"
+description = "Pass an `initial_balance` of at least `MIN_RESERVE` when calling `create_account`."
 code_snippet = '''
 fn create_account(e: Env, initial_balance: i128) {
     if initial_balance < MIN_RESERVE {
@@ -75,7 +77,7 @@ fn create_account(e: Env, initial_balance: i128) {
 
 [error.HOST_FN_FAILED]
 title = "Host Function Failed"
-description = "A Soroban host function call failed during execution."
+description = "Open the diagnostic logs and look for assertion failures or state inconsistency messages — a Soroban host function returned an error during execution."
 code = "ERR_HOST_FN_FAILED"
 since_protocol = 20
 category = "runtime"
@@ -83,12 +85,12 @@ category = "runtime"
 [[error.HOST_FN_FAILED.related_errors]]
 code = "ERR_CONTRACT_TRAPPED"
 relationship = "similar"
-description = "Contract trap is a specific case where the contract explicitly aborts"
+description = "Look for `ERR_CONTRACT_TRAPPED` when the contract explicitly panics rather than returning an error from the host."
 
 [[error.HOST_FN_FAILED.related_errors]]
 code = "ERR_BUDGET_EXCEEDED"
 relationship = "cascade"
-description = "Budget exceeded often causes subsequent host function failures"
+description = "Check for `ERR_BUDGET_EXCEEDED` first — a blown budget often triggers this error as a secondary failure."
 
 [error.HOST_FN_FAILED.documentation]
 stellar_docs_url = "https://developers.stellar.org/docs/encyclopedia/errors#host-fn-failed"
@@ -100,6 +102,7 @@ since_version = 20
 [[error.HOST_FN_FAILED.examples]]
 contract = "defi"
 scenario = "Calling a host function with invalid arguments"
+description = "Confirm each address you're passing exists on the network by querying it with `stellar account info` before calling the host function."
 code_snippet = '''
 fn deposit(e: Env, amount: i128) -> Result<(), Error> {
     e.storage().instance().get::<Balance>(&DataKey::Balance)
