@@ -18,6 +18,17 @@ function difficultyStyle(difficulty: string): string {
   }
 }
 
+/**
+ * Renders a numbered list of suggested fixes for a decoded error.
+ *
+ * **Copy style for fix descriptions:** start with an imperative verb, give one
+ * concrete action per sentence, and keep technical identifiers (error codes,
+ * function names, CLI commands) in backtick code spans. For example:
+ *   ✓ "Confirm each address exists on the network by querying it with `stellar account info`."
+ *   ✗ "Ensure that the addresses provided exist and are active on the target network."
+ *
+ * See `docs/contributing-taxonomy.md` → Copy Review Checklist for the full standard.
+ */
 export default function SuggestedFixes({ fixes }: SuggestedFixesProps) {
   const [copyStatus, setCopyStatus] = useState<Record<number, string>>({});
 
@@ -41,7 +52,7 @@ export default function SuggestedFixes({ fixes }: SuggestedFixesProps) {
             Suggested fixes
           </h3>
           <p className="mt-1 text-xs text-slate-500">
-            Practical next steps for this error
+            Steps to fix this error
           </p>
         </div>
         <span className="font-mono text-xs text-slate-500">
